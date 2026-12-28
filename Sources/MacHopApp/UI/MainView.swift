@@ -60,17 +60,17 @@ private struct Sidebar: View {
         VStack(alignment: .leading, spacing: 4) {
             Spacer().frame(height: 46)
             header.padding(.horizontal, 18).padding(.bottom, 22)
-            item(.phone, "My iPhone", "iphone")
-            item(.gestures, "Gestures", "hand.draw")
-            item(.scrolling, "Scrolling", "arrow.up.and.down")
-            item(.settings, "Settings", "gearshape")
+            item(.phone, "我的 iPhone", "iphone")
+            item(.gestures, "手势", "hand.draw")
+            item(.scrolling, "滚动", "arrow.up.and.down")
+            item(.settings, "设置", "gearshape")
             Spacer()
             Rectangle().fill(Theme.border).frame(height: 1).padding(.horizontal, 22).padding(.bottom, 10)
-            link("Setup Guide", "checklist") {
+            link("设置向导", "checklist") {
                 navigation.showingSetup = true
             }
-            link("About MacHop", "info.circle", action: showAbout)
-            Text("Version \(Self.version)")
+            link("关于 MacHop", "info.circle", action: showAbout)
+            Text("简体中文版 · \(Self.version)")
                 .font(.system(size: 12))
                 .foregroundStyle(.tertiary)
                 .padding(.horizontal, 24)
@@ -91,8 +91,8 @@ private struct Sidebar: View {
             .frame(width: 42, height: 42)
             .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
             VStack(alignment: .leading, spacing: 3) {
-                Text("IPHONE").font(.system(size: 11, weight: .semibold)).tracking(1.6).foregroundStyle(.secondary)
-                Text(model.settings.phoneID == nil ? "Not set up" : model.phoneName)
+                Text("当前设备").font(.system(size: 11, weight: .semibold)).tracking(1.6).foregroundStyle(.secondary)
+                Text(model.settings.phoneID == nil ? "未设置" : model.phoneName)
                     .font(.system(size: 15, weight: .medium))
                     .lineLimit(1)
                 HStack(spacing: 5) {
@@ -106,14 +106,14 @@ private struct Sidebar: View {
 
     private var shortStatus: String {
         switch model.status {
-        case .controlling: "In use"
-        case .ready: "Connected"
-        case .paused: "Off"
-        case .connecting, .waitingForPhone: "Connecting…"
-        case .phoneAsleep: "Asleep"
-        case .choosePhone: "Not set up"
-        case .blocked: "On hold"
-        default: "Needs attention"
+        case .controlling: "控制中"
+        case .ready: "已连接"
+        case .paused: "关闭"
+        case .connecting, .waitingForPhone: "正在连接…"
+        case .phoneAsleep: "已休眠"
+        case .choosePhone: "未设置"
+        case .blocked: "已暂停"
+        default: "需要处理"
         }
     }
 
@@ -200,8 +200,8 @@ private struct PhonePage: View {
     @State private var showingPhones = false
 
     var body: some View {
-        PageFrame(overline: "Your iPhone",
-                  title: model.settings.phoneID == nil ? "Connect your iPhone" : model.phoneName,
+        PageFrame(overline: "设备位置",
+                  title: model.settings.phoneID == nil ? "连接你的 iPhone" : model.phoneName,
                   subtitle: StatusText.detail(model)) {
             Panel(padding: 0) {
                 DeviceStage(displays: model.displays, layout: model.settings.session.layout, status: model.stageState) { layout in
@@ -210,16 +210,16 @@ private struct PhonePage: View {
                 .frame(height: 180)
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
-                .accessibilityLabel("Arrangement: your Mac's screens and your iPhone")
+                .accessibilityLabel("排列 Mac 显示器和 iPhone 的位置")
                 .accessibilityValue(arrangementDescription)
                 .accessibilityActions {
-                    Button("Move iPhone to the left side") { model.update { $0.session.layout.side = .left } }
-                    Button("Move iPhone to the right side") { model.update { $0.session.layout.side = .right } }
-                    Button("Move iPhone to the top") { model.update { $0.session.layout.side = .top } }
-                    Button(model.settings.session.layout.side.isHorizontal ? "Move iPhone left" : "Move iPhone up") { nudge(-0.1) }
-                    Button(model.settings.session.layout.side.isHorizontal ? "Move iPhone right" : "Move iPhone down") { nudge(0.1) }
+                    Button("将 iPhone 放在屏幕左侧") { model.update { $0.session.layout.side = .left } }
+                    Button("将 iPhone 放在屏幕右侧") { model.update { $0.session.layout.side = .right } }
+                    Button("将 iPhone 放在屏幕上方") { model.update { $0.session.layout.side = .top } }
+                    Button(model.settings.session.layout.side.isHorizontal ? "向左移动 iPhone" : "向上移动 iPhone") { nudge(-0.1) }
+                    Button(model.settings.session.layout.side.isHorizontal ? "向右移动 iPhone" : "向下移动 iPhone") { nudge(0.1) }
                 }
-                Text("Drag your iPhone to where it sits beside your Mac.")
+                Text("拖动图中的 iPhone，让它的位置与桌上的手机一致。")
                     .font(.system(size: 12.5))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
@@ -232,7 +232,7 @@ private struct PhonePage: View {
                     }
                     Spacer()
                     // The connection lives here too: which iPhone, and what to do in this state.
-                    if model.settings.phoneID != nil { Button("Change iPhone…") { showingPhones = true } }
+                    if model.settings.phoneID != nil { Button("更换 iPhone…") { showingPhones = true } }
                     primaryActions
                 }
                 .padding(.horizontal, 20)
@@ -253,21 +253,21 @@ private struct PhonePage: View {
         let layout = model.settings.session.layout
         let percent = Int(layout.edgePosition * 100)
         switch layout.side {
-        case .top: return "iPhone above the screen, \(percent) percent of the way across"
-        case .bottom: return "iPhone below the screen, \(percent) percent of the way across"
-        case .left, .right: return "iPhone on the \(layout.side.rawValue) of the screen, \(percent) percent of the way down"
+        case .top: return "iPhone 位于屏幕上方，距左边缘 \(percent)%"
+        case .bottom: return "iPhone 位于屏幕下方，距左边缘 \(percent)%"
+        case .left, .right: return "iPhone 位于屏幕\(layout.side.edgeName)，距上边缘 \(percent)%"
         }
     }
 
     @ViewBuilder private var primaryActions: some View {
         switch model.status {
-        case .needsAccessibility: Button("Allow Access…") { model.requestAccessibility() }.buttonStyle(.borderedProminent)
-        case .bluetoothDenied: Button("Open Bluetooth Settings…") { model.openBluetoothSettings() }
-        case .controlling: Button("Return to Mac") { model.returnToMac() }
-        case .connecting, .waitingForPhone: Button("Reconnect") { model.reconnect() }
-        case .paused: Button("Turn On") { model.togglePause() }.buttonStyle(.borderedProminent)
-        case .choosePhone: Button("Choose iPhone…") { showingPhones = true }.buttonStyle(.borderedProminent)
-        default: Button("Turn Off") { model.togglePause() }
+        case .needsAccessibility: Button("授予权限…") { model.requestAccessibility() }.buttonStyle(.borderedProminent)
+        case .bluetoothDenied: Button("打开蓝牙设置…") { model.openBluetoothSettings() }
+        case .controlling: Button("返回 Mac") { model.returnToMac() }
+        case .connecting, .waitingForPhone: Button("重新连接") { model.reconnect() }
+        case .paused: Button("开启") { model.togglePause() }.buttonStyle(.borderedProminent)
+        case .choosePhone: Button("选择 iPhone…") { showingPhones = true }.buttonStyle(.borderedProminent)
+        default: Button("关闭") { model.togglePause() }
         }
     }
 }
@@ -277,47 +277,47 @@ struct ArrangementControls: View {
     let model: AppModel
 
     var body: some View {
-        SettingRow(symbol: "iphone", title: "iPhone model",
-                   detail: "Sets its real shape and size on screen.") {
-            Picker("iPhone model", selection: Binding(get: { model.settings.screen ?? .automatic },
+        SettingRow(symbol: "iphone", title: "iPhone 机型",
+                   detail: "按机型显示手机屏幕的大小和比例。") {
+            Picker("iPhone 机型", selection: Binding(get: { model.settings.screen ?? .automatic },
                                                       set: { model.setScreen($0) })) {
                 ForEach(IPhoneScreen.allCases, id: \.self) { choice in
-                    Text(choice == .automatic ? model.detectedModelName.map { "Automatic (\($0))" } ?? "Automatic"
-                                              : choice.title).tag(choice)
+                    Text(choice == .automatic ? model.detectedModelName.map { "自动识别（\($0)）" } ?? choice.chineseTitle
+                                              : choice.chineseTitle).tag(choice)
                 }
             }
             .labelsHidden().frame(width: 250)
         }
         RowDivider()
-        SettingRow(symbol: "rectangle.portrait.rotate", title: "Orientation",
-                   detail: "Match the drawing to your iPhone, Dynamic Island and all.") {
+        SettingRow(symbol: "rectangle.portrait.rotate", title: "屏幕方向",
+                   detail: "让图中的灵动岛与手机朝向一致。") {
             HStack(spacing: 8) {
-                Picker("Orientation", selection: model.binding(\.session.layout.orientation)) {
-                    Text("Portrait").tag(Orientation.portrait)
-                    Text("Landscape").tag(Orientation.landscape)
+                Picker("屏幕方向", selection: model.binding(\.session.layout.orientation)) {
+                    Text("竖屏").tag(Orientation.portrait)
+                    Text("横屏").tag(Orientation.landscape)
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 190)
                 Button {
                     withAnimation(.snappy) { model.update { $0.session.layout.flipped.toggle() } }
                 } label: {
-                    Label("Flip", systemImage: "arrow.triangle.2.circlepath")
+                    Label("翻转", systemImage: "arrow.triangle.2.circlepath")
                 }
-                .help("Turn your iPhone around in the drawing")
+                .help("将图中的 iPhone 旋转 180°")
             }
         }
         RowDivider()
-        SettingRow(symbol: "cursorarrow.motionlines", title: "Pointer speed on iPhone",
-                   detail: "How far the pointer moves on your iPhone.") {
+        SettingRow(symbol: "cursorarrow.motionlines", title: "iPhone 指针速度",
+                   detail: "调整指针在手机屏幕上的移动速度。") {
             SpeedSlider(speed: model.binding(\.session.pointerSpeed), range: SessionSettings.pointerSpeedRange)
                 .frame(width: 250)
         }
         RowDivider()
-        SettingRow(symbol: "hand.raised", title: "Edge resistance", detail: "How hard you push before crossing.") {
-            Picker("Edge resistance", selection: model.binding(\.session.edgeResistance)) {
-                Text("None").tag(0.0)
-                Text("Low").tag(6.0)
-                Text("Medium").tag(18.0)
-                Text("High").tag(40.0)
+        SettingRow(symbol: "hand.raised", title: "跨屏阻力", detail: "阻力越大，越不容易误切换到手机。") {
+            Picker("跨屏阻力", selection: model.binding(\.session.edgeResistance)) {
+                Text("无").tag(0.0)
+                Text("低").tag(6.0)
+                Text("中").tag(18.0)
+                Text("高").tag(40.0)
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 250)
         }
@@ -331,23 +331,23 @@ private struct GesturesPage: View {
     let openSetup: () -> Void
 
     var body: some View {
-        PageFrame(overline: "Trackpad", title: "iPhone Gestures",
-                  subtitle: "While you're on your iPhone, swipe with three fingers, just like on an iPad.") {
+        PageFrame(overline: "触控板", title: "iPhone 手势",
+                  subtitle: "控制 iPhone 时，在 Mac 触控板上用三指轻扫。") {
             HStack(spacing: 16) {
-                tile("arrow.up", "Home", "Swipe up")
-                tile("rectangle.stack", "App Switcher", "Swipe up and hold")
-                tile("bell", "Notification Centre", "Swipe down")
+                tile("arrow.up", "主屏幕", "向上轻扫")
+                tile("rectangle.stack", "App 切换器", "向上轻扫并稍作停留")
+                tile("bell", "通知中心", "向下轻扫")
             }
             .opacity(model.settings.session.phoneGestures ? 1 : 0.45)
             Panel {
-                SettingRow(symbol: "hand.draw", title: "iPhone gestures",
-                           detail: "Mission Control stays blocked while you're on your iPhone either way.") {
-                    Toggle("iPhone gestures", isOn: model.binding(\.session.phoneGestures)).toggleStyle(.switch).labelsHidden()
+                SettingRow(symbol: "hand.draw", title: "iPhone 手势",
+                           detail: "控制 iPhone 时，Mac 的调度中心手势始终停用。") {
+                    Toggle("iPhone 手势", isOn: model.binding(\.session.phoneGestures)).toggleStyle(.switch).labelsHidden()
                 }
                 RowDivider()
-                SettingRow(symbol: "checklist", title: "One-time setup on your iPhone",
-                           detail: "Home works straight away. For the App Switcher and Notification Centre, your iPhone needs to learn the swipes once; the guide walks you through it in about a minute.") {
-                    Button("Set Up…", action: openSetup)
+                SettingRow(symbol: "checklist", title: "在 iPhone 上设置手势",
+                           detail: "返回主屏幕的手势可以直接用。打开 App 切换器和通知中心的手势需在手机上设置一次，跟随向导约一分钟即可完成。") {
+                    Button("开始设置…", action: openSetup)
                 }
             }
         }
@@ -375,32 +375,32 @@ private struct ScrollingPage: View {
 
     var body: some View {
         let style = model.settings.session.scroll.style
-        PageFrame(overline: "Trackpad", title: "Scrolling",
-                  subtitle: "iPhone can't scroll quite like a Mac, so choose how two-finger scrolling works on it.") {
+        PageFrame(overline: "触控板", title: "滚动",
+                  subtitle: "选择在 Mac 触控板上用双指滑动时，iPhone 如何滚动页面。") {
             Panel {
-                choice(.drag, symbol: "hand.point.up.left.and.text", title: "Drag",
-                       detail: "Smooth, like a finger, but the pointer moves with the page.")
+                choice(.drag, symbol: "hand.point.up.left.and.text", title: "拖动",
+                       detail: "模拟手指拖动，页面平滑滚动，指针随页面一起移动。")
                 RowDivider()
-                choice(.wheel, symbol: "computermouse", title: "Scroll wheel",
-                       detail: "The pointer stays still while the page moves, in small steps. Swiping up from the bottom of the iPhone goes straight Home.")
+                choice(.wheel, symbol: "computermouse", title: "滚轮",
+                       detail: "指针保持不动，页面分步滚动。从屏幕底部向上轻扫可返回主屏幕。")
                 RowDivider()
-                choice(.off, symbol: "nosign", title: "Off",
-                       detail: "Two-finger scrolling does nothing on the iPhone. Scroll by holding the button and dragging.")
+                choice(.off, symbol: "nosign", title: "关闭",
+                       detail: "关闭双指滚动。按住鼠标按键并拖动即可滚动页面。")
             }
             Panel {
                 Group {
-                    SettingRow(symbol: "speedometer", title: "Speed") {
+                    SettingRow(symbol: "speedometer", title: "滚动速度") {
                         SpeedSlider(speed: model.binding(\.session.scroll.speed), range: 0.25...4)
                             .frame(width: 250)
                     }
                     RowDivider()
-                    SettingRow(symbol: "arrow.up.arrow.down", title: "Reverse direction on iPhone") {
-                        Toggle("Reverse", isOn: model.binding(\.session.scroll.reversed)).toggleStyle(.switch).labelsHidden()
+                    SettingRow(symbol: "arrow.up.arrow.down", title: "反转 iPhone 的滚动方向") {
+                        Toggle("反转方向", isOn: model.binding(\.session.scroll.reversed)).toggleStyle(.switch).labelsHidden()
                     }
                     if style == .drag {
                         RowDivider()
-                        SettingRow(symbol: "arrow.left.and.right", title: "Horizontal scrolling") {
-                            Toggle("Horizontal", isOn: model.binding(\.session.scroll.horizontal)).toggleStyle(.switch).labelsHidden()
+                        SettingRow(symbol: "arrow.left.and.right", title: "横向滚动") {
+                            Toggle("横向滚动", isOn: model.binding(\.session.scroll.horizontal)).toggleStyle(.switch).labelsHidden()
                         }
                     }
                 }
@@ -435,61 +435,61 @@ private struct SettingsPage: View {
     @State private var showingAdvanced = false
 
     var body: some View {
-        PageFrame(overline: "MacHop", title: "Settings") {
+        PageFrame(overline: "MacHop", title: "设置") {
             Panel {
-                SettingRow(symbol: "power", title: "Open at login") {
-                    Toggle("Open at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
+                SettingRow(symbol: "power", title: "登录时打开") {
+                    Toggle("登录时打开", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                         .toggleStyle(.switch).labelsHidden()
                 }
                 RowDivider()
                 // On means on, matching the switch in the menu bar.
-                SettingRow(symbol: "power.circle", title: "Control your iPhone from this Mac",
-                           detail: "When this is off, your keyboard and trackpad stay on your Mac.") {
-                    Toggle("Control your iPhone from this Mac", isOn: Binding(get: { !model.settings.paused },
+                SettingRow(symbol: "power.circle", title: "用这台 Mac 控制 iPhone",
+                           detail: "关闭后，键盘、鼠标和触控板只控制 Mac。") {
+                    Toggle("用这台 Mac 控制 iPhone", isOn: Binding(get: { !model.settings.paused },
                                                    set: { on in model.update { $0.paused = !on } }))
                         .toggleStyle(.switch).labelsHidden()
                 }
                 RowDivider()
                 // Part of controlling the iPhone: greyed out while that's off, keeping its value.
-                SettingRow(symbol: "moon.zzz", title: "Wake your iPhone when you move onto it",
-                           detail: "When this is off, a sleeping iPhone stays asleep until you wake it.") {
-                    Toggle("Wake your iPhone", isOn: Binding(get: { model.settings.wakesPhone == true },
+                SettingRow(symbol: "moon.zzz", title: "指针移入时唤醒 iPhone",
+                           detail: "关闭后，需先唤醒 iPhone 才能跨屏。") {
+                    Toggle("唤醒 iPhone", isOn: Binding(get: { model.settings.wakesPhone == true },
                                                              set: { on in model.update { $0.wakesPhone = on } }))
                         .toggleStyle(.switch).labelsHidden()
                 }
                 .disabled(model.settings.paused)
                 .opacity(model.settings.paused ? 0.45 : 1)
                 RowDivider()
-                SettingRow(symbol: "speaker.wave.2", title: "Volume and media keys control iPhone",
-                           detail: "While you're on your iPhone, the volume, mute and play keys control it instead of this Mac.") {
-                    Toggle("Media keys", isOn: model.binding(\.session.mediaKeysToPhone)).toggleStyle(.switch).labelsHidden()
+                SettingRow(symbol: "speaker.wave.2", title: "用音量键和媒体键控制 iPhone",
+                           detail: "指针在手机上时，音量、静音和播放键会控制 iPhone。") {
+                    Toggle("媒体键", isOn: model.binding(\.session.mediaKeysToPhone)).toggleStyle(.switch).labelsHidden()
                 }
                 RowDivider()
-                SettingRow(symbol: "arrow.left.arrow.right", title: "Jump to your iPhone and back",
-                           detail: "Press ⌃⌥⌘⎋ to return to your Mac at any time.") {
+                SettingRow(symbol: "arrow.left.arrow.right", title: "在 Mac 和 iPhone 之间切换",
+                           detail: "随时按 ⌃⌥⌘⎋ 即可返回 Mac。") {
                     KeyCaps(keys: "⌃⌥⌘I")
                 }
                 if !model.accessibilityGranted {
                     RowDivider()
-                    SettingRow(symbol: "lock", title: "Accessibility access needed") {
-                        Button("Allow…") { model.requestAccessibility() }
+                    SettingRow(symbol: "lock", title: "需要辅助功能权限") {
+                        Button("前往授权…") { model.requestAccessibility() }
                     }
                 }
             }
-            sectionTitle("Advanced")
+            sectionTitle("高级")
             Panel {
-                SettingRow(symbol: "keyboard", title: "Keyboard and pointer layout",
-                           detail: "Changing it briefly reconnects your iPhone. Compatibility is the one tested on iPhone.") {
-                    Picker("Layout", selection: model.binding(\.profile)) {
-                        Text("Compatibility").tag(HIDProfile.Variant.compatibility)
-                        Text("Standard").tag(HIDProfile.Variant.standard)
-                        Text("Relative pointer").tag(HIDProfile.Variant.relative)
+                SettingRow(symbol: "keyboard", title: "键盘与指针模式",
+                           detail: "切换后会重新连接。建议使用已在 iPhone 上测试过的兼容模式。") {
+                    Picker("输入模式", selection: model.binding(\.profile)) {
+                        Text("兼容模式").tag(HIDProfile.Variant.compatibility)
+                        Text("标准模式").tag(HIDProfile.Variant.standard)
+                        Text("相对指针").tag(HIDProfile.Variant.relative)
                     }
                     .labelsHidden().frame(width: 170)
                 }
                 RowDivider()
-                SettingRow(symbol: "chart.bar", title: "Diagnostics",
-                           detail: "For bug reports. Never includes names, keys or anything you type.") {
+                SettingRow(symbol: "chart.bar", title: "诊断信息",
+                           detail: "用于反馈问题，不包含设备名称、按键或输入内容。") {
                     DiagnosticsButtons(model: model)
                 }
             }
@@ -504,15 +504,15 @@ private struct DiagnosticsButtons: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Button(copied ? "Copied" : "Copy") {
+            Button(copied ? "已拷贝" : "拷贝") {
                 Diagnostics.copy(model)
                 copied = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
             }
-            .help("Copies MacHop's versions, connection state and settings, to paste into a bug report. " +
-                  "It never includes names, keys or anything you've typed.")
-            Button("Report an Issue…") { Diagnostics.reportIssue(model) }
-                .help("Copies the report and opens a new issue on GitHub, ready for you to paste it.")
+            .help("拷贝版本、连接状态和设置信息，方便反馈问题。" +
+                  "不包含设备名称、按键或输入内容。")
+            Button("反馈问题…") { Diagnostics.reportIssue(model) }
+                .help("拷贝诊断信息并打开 GitHub 反馈页面，供你粘贴。")
         }
     }
 }

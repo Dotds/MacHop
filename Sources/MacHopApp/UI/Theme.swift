@@ -31,9 +31,9 @@ struct PageHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(overline.uppercased())
+            Text(overline)
                 .font(.system(size: 12, weight: .semibold))
-                .tracking(2.2)
+                .tracking(0.6)
                 .foregroundStyle(.secondary)
             Text(title)
                 .font(.system(size: 30, weight: .medium))
@@ -180,15 +180,15 @@ struct SpeedSlider: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text("Slow").font(.caption).foregroundStyle(.secondary)
+            Text("慢").font(.caption).foregroundStyle(.secondary)
             Slider(value: Binding(get: { Self.position(for: speed, in: range) },
                                   set: { speed = Self.speed(at: $0, in: range) }), in: 0...1)
                 .labelsHidden()
                 .background(Capsule().fill(Color.secondary.opacity(0.55)).frame(width: 2, height: 14))
-                .accessibilityValue(speed == 1 ? "Normal" : String(format: "%.1f times", speed))
-            Text("Fast").font(.caption).foregroundStyle(.secondary)
+                .accessibilityValue(speed == 1 ? "正常" : String(format: "%.1f 倍", speed))
+            Text("快").font(.caption).foregroundStyle(.secondary)
         }
-        .help("The middle mark is normal speed.")
+        .help("中间的刻度代表正常速度。")
     }
 
     /// Positions within this distance of the middle snap to normal speed.

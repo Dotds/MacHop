@@ -23,6 +23,7 @@ final class AppModel {
         case blocked(String)
     }
 
+    private static let pausedReason = "已暂停"
     private(set) var settings: AppSettings
     private(set) var owner: Owner = .mac
     private(set) var phoneReady = false
@@ -144,8 +145,8 @@ final class AppModel {
             self?.lastPhoneAction = (action, ProcessInfo.processInfo.systemUptime)
         }
         session.entryGuard = {
-            if SystemMonitor.secureInputActive { return "A password field on your Mac is using Secure Input." }
-            if SystemMonitor.missionControlShowing { return "Close Mission Control to move onto your iPhone." }
+            if SystemMonitor.secureInputActive { return "Mac 上的密码框正在使用安全输入。" }
+            if SystemMonitor.missionControlShowing { return "请先退出调度中心，再将指针移到 iPhone。" }
             return nil
         }
         session.onEntryRefused = { [weak self] reason in self?.show(notice: reason) }
@@ -156,9 +157,9 @@ final class AppModel {
             guard let self else { return }
             NSSound.beep()
             switch status {
-            case .phoneAsleep: show(notice: "\(phoneName) is asleep. Wake it to move onto it.")
+            case .phoneAsleep: show(notice: "\(phoneName) 已休眠，请先唤醒手机。")
             case .blocked(let reason): show(notice: reason)
-            default: show(notice: "\(phoneName) isn't connected yet.")
+            default: show(notice: "尚未连接到 \(phoneName)。")
             }
         }
         if AutomationServer.isEnabled {
@@ -186,7 +187,7 @@ final class AppModel {
         bluetoothAsleep = monitor.asleep
         if bluetoothAsleep {
             Log.bluetooth.notice("Mac going to sleep: letting go of the iPhone")
-            session.returnToMac(.unavailable("Your Mac is going to sleep"))
+            session.returnToMac(.unavailable("Mac 即将进入睡眠"))
             connector.suspended = true
             peripheral.stop()
             connector.servicesReady = false
@@ -221,12 +222,12 @@ final class AppModel {
         subscriptions = transport.subscribedReports.count
         stats = transport.stats
         let blocker: String? =
-            settings.paused ? "Paused" :
-            !accessibilityGranted ? "MacHop needs Accessibility permission" :
-            !tap.isRunning ? "Input capture is unavailable" :
+            settings.paused ? Self.pausedReason :
+            !accessibilityGranted ? "MacHop 需要辅助功能权限" :
+            !tap.isRunning ? "无法获取键盘和指针输入" :
             monitor.blockingReason
-        let arrangement: String? = session.screenLink == nil ? "Check the arrangement" : nil
-        let reason = blocker ?? (transport.isReady ? nil : "iPhone is not connected") ?? arrangement
+        let arrangement: String? = session.screenLink == nil ? "请检查屏幕排列" : nil
+        let reason = blocker ?? (transport.isReady ? nil : "iPhone 未连接") ?? arrangement
         // Waking is only offered when the iPhone being asleep is all that's in the way.
         session.mayWakePhone = settings.wakesPhone == true && transport.isSuspended && blocker == nil && arrangement == nil
         session.setEnabled(reason == nil, reason: reason ?? "")
@@ -241,13 +242,13 @@ final class AppModel {
         switch bluetooth {
         case .off: return .bluetoothOff
         case .unauthorized: return .bluetoothDenied
-        case .unsupported: return .bluetoothUnavailable("This Mac cannot act as a Bluetooth keyboard.")
+        case .unsupported: return .bluetoothUnavailable("这台 Mac 无法用作蓝牙键盘。")
         case .failed(let message): return .bluetoothUnavailable(message)
         default: break
         }
         if settings.phoneID == nil && !phoneReady { return .choosePhone }
         if let reason = monitor.blockingReason { return .blocked(reason) }
-        if phoneReady { return session.screenLink == nil ? .blocked("Check the arrangement in Settings.") : .ready }
+        if phoneReady { return session.screenLink == nil ? .blocked("请在设置中检查屏幕排列。") : .ready }
         if link == .connected && transport.isSuspended { return .phoneAsleep }
         return link == .connected ? .waitingForPhone : .connecting
     }
@@ -277,8 +278,8 @@ final class AppModel {
             // Anything still physically held on return stays swallowed until released.
             let held = EventTap.physicallyHeld()
             session.reconcile(keysDown: held.keys, buttonsDown: held.buttons)
-            if case .unavailable(let message)? = reason, !message.isEmpty, message != "Paused" {
-                show(notice: "Input returned to your Mac: \(message).")
+            if case .unavailable(let message)? = reason, !message.isEmpty, message != Self.pausedReason {
+                show(notice: "\(message)，已切回 Mac。")
             }
         }
         let why: String = switch reason {
@@ -304,7 +305,7 @@ final class AppModel {
         link = connector.linkState
         nearby = connector.nearby
         isSearching = connector.isSearching
-        if link == .notFound { show(notice: "Your Mac no longer recognises \(phoneName). Choose it again in Settings.") }
+        if link == .notFound { show(notice: "Mac 无法识别 \(phoneName)，请在设置中重新选择。") }
         // The iPhone says which model it is: size it to match, unless a size was chosen by hand.
         if let model = connector.modelIdentifier, model != settings.phoneModel {
             update { saved in
@@ -349,7 +350,7 @@ final class AppModel {
 
     private func transportStalled() {
         Log.bluetooth.notice("Bluetooth stopped accepting input; reconnecting")
-        session.returnToMac(.unavailable("Bluetooth stopped responding"))
+        session.returnToMac(.unavailable("蓝牙停止响应"))
         connector.reconnect()
         refresh()
     }
@@ -378,8 +379,8 @@ final class AppModel {
                 if self.linkAttempts <= 3 {
                     self.connector.reconnect()
                 } else if self.linkAttempts == 4 {
-                    self.show(notice: "\(self.phoneName) is in range but has not accepted MacHop as a keyboard. " +
-                              "Check that Bluetooth and AssistiveTouch are on, then try Reconnect.")
+                    self.show(notice: "\(self.phoneName) 尚未识别 MacHop 键盘。" +
+                              "请开启蓝牙和辅助触控，然后点“重新连接”。")
                 }
                 self.watchLink()
             }
@@ -395,9 +396,9 @@ final class AppModel {
             MainActor.assumeIsolated {
                 guard let self, self.owner == .phone, self.ownershipPeriod == current else { return }
                 if SystemMonitor.secureInputActive {
-                    self.session.returnToMac(.unavailable("Secure Input became active on your Mac"))
+                    self.session.returnToMac(.unavailable("Mac 已启用安全输入"))
                 } else if !self.tap.isHealthy {
-                    self.captureInterrupted("Input capture stopped")
+                    self.captureInterrupted("已停止获取键盘和指针输入")
                 } else {
                     self.watchWhilePhoneOwnsInput(period: current)
                 }
@@ -435,7 +436,7 @@ final class AppModel {
                     self.watchAccessibility()
                 } else {
                     Log.app.notice("Accessibility permission was turned off; stopping input capture")
-                    self.session.returnToMac(.unavailable("Accessibility permission was turned off"))
+                    self.session.returnToMac(.unavailable("辅助功能权限已关闭"))
                     self.refresh()
                 }
             }
@@ -560,7 +561,7 @@ final class AppModel {
         do {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            show(notice: "Could not change the login item: \(error.localizedDescription)")
+            show(notice: "无法更改登录项。\(error.localizedDescription)")
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }

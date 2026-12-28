@@ -53,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 menuWindow.contentView = NSHostingView(rootView: MenuBarController.preview(model: model))
                 // A crowded room: 30 devices, to check the list scrolls and Done stays in view.
                 let crowd = (1...30).map { index in
-                    NearbyDevice(id: UUID(), name: index == 1 ? "iPhone1" : index <= 4 ? "Apple device \(index)" : "Speaker \(index)",
+                    NearbyDevice(id: UUID(), name: index == 1 ? "iPhone1" : index <= 4 ? "Apple 设备 \(index)" : "扬声器 \(index)",
                                  signal: -50 - index, isApple: index <= 4)
                 }
                 let controlsWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 360), styleMask: [.titled],
@@ -162,10 +162,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if let link { attributes[.link] = link }
             credits.append(NSAttributedString(string: text, attributes: attributes))
         }
-        add("Made by ")
+        add("原作者 ")
         add("Ben Wheeler", link: URL(string: "https://1benwheeler.com/"))
-        add("\n\nOpen source on ")
+        add("\n原版源码 ")
         add("GitHub", link: URL(string: "https://github.com/1benwheeler/MacHop"))
+        add("  ·  ")
+        add("简体中文版", link: URL(string: "https://github.com/Dotds/MacHop"))
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits, NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): ""])
     }
 
@@ -190,7 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 780),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
-        window.title = "MacHop"
+        window.title = "MacHop 中文版"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.contentView = NSHostingView(rootView: MainView(model: model, navigation: navigation) { [weak self] in
@@ -212,21 +214,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "About MacHop", action: #selector(showAboutFromMenu), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: "关于 MacHop", action: #selector(showAboutFromMenu), keyEquivalent: "").target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit MacHop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "退出 MacHop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let edit = NSMenu(title: "编辑")
+        edit.addItem(withTitle: "拷贝", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
         let windowItem = NSMenuItem()
-        let window = NSMenu(title: "Window")
-        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let window = NSMenu(title: "窗口")
+        window.addItem(withTitle: "关闭", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         windowItem.submenu = window
         main.addItem(windowItem)
         NSApp.mainMenu = main

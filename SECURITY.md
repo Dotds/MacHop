@@ -23,7 +23,7 @@ Please report issues against the [latest release](https://github.com/1benwheeler
 Each release lists the SHA-256 of its zip. Check yours with:
 
 ```sh
-shasum -a 256 MacHop-<version>.zip
+shasum -a 256 MacHop-zh-CN-<version>.zip
 ```
 
 Or build it yourself from source (see [CONTRIBUTING.md](CONTRIBUTING.md)).

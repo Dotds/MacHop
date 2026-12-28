@@ -1,138 +1,74 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="128" alt="MacHop icon">
+  <img src="docs/images/icon.png" width="108" alt="MacHop 图标">
 </p>
 
-<h1 align="center">MacHop</h1>
+<h1 align="center">MacHop 简体中文版</h1>
+
+<p align="center">把指针移出 Mac 屏幕边缘，就能直接在旁边的 iPhone 上点击、滚动和打字。<br>手机显示自己的画面，无需安装额外的 App。</p>
 
 <p align="center">
-  <b>Universal Control, but for iPhone.</b><br>
-  Use your Mac's keyboard and trackpad on your iPhone. Just move your cursor off the edge of your screen.<br>
-  Free and open source. No mirroring, no cables, and nothing to install on the iPhone.
+  <a href="../../releases">中文版下载</a> · <a href="#首次连接">首次连接</a> · <a href="#从源码构建">从源码构建</a> · <a href="https://github.com/1benwheeler/MacHop/tree/v1.3.0">原版项目</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/my-iphone.png" width="760" alt="MacHop's window: drag your iPhone to where it sits beside, above or below your screen">
+  <img src="docs/images/zh-Hans/phone.png" width="760" alt="中文设备位置页面，可拖动 iPhone 确定跨屏位置">
 </p>
 
-## What it does
+## 首次连接
 
-- **Move across:** push the pointer off the edge of your screen and it carries on, on your iPhone. Come back the same way, or press ⌃⌥⌘⎋ at any time.
-- **Or jump:** press ⌃⌥⌘I to go to your iPhone without moving the pointer, and again to come back to where you were.
-- **Click, type and drag** on the iPhone with your Mac's trackpad, mouse and keyboard.
-- **iPad-style gestures:** swipe up with three fingers for Home, swipe up and hold for the App Switcher, swipe down for Notification Centre.
-- **Feels native:** fast flicks carry across the edge, and Mac gestures such as Mission Control stay quiet while you're on the iPhone.
-- **Set up visually:** drag your iPhone to where it sits, beside, above or below any display, in portrait or landscape. MacHop recognises your iPhone model and sizes it to match.
-- **Recovers by itself:** if the iPhone goes out of range or Bluetooth drops, control returns to your Mac instantly and MacHop reconnects when it can.
+准备一台运行 macOS 14 或更高版本的 Mac 和一部 iPhone。两台设备需登录同一个 Apple 账户，并打开蓝牙。以下界面截图来自应用的演示模式。
 
-Apple's Universal Control doesn't support iPhone ([why not](#why-not-just-use-universal-control)). MacHop presents your Mac to the iPhone as a Bluetooth keyboard and pointer, which the iPhone uses through its built-in AssistiveTouch.
+1. 如果已经安装英文版，请先备份。使用下方的安装脚本可自动备份旧版、退出原应用并完成替换。
+2. 打开 **MacHop 中文版**，允许蓝牙访问。在“系统设置 → 隐私与安全性 → 辅助功能”中允许中文版使用键盘和指针。中文版沿用原版的设置。签名变化后，系统可能要求重新授权。
+3. 将 iPhone 放在旁边并保持解锁。在设置向导中点 **选择你的 iPhone**，选中自己的手机。
+4. 在手机上打开 **设置 → 辅助功能 → 触控 → 辅助触控**，然后回到 Mac 点 **已开启**。
+5. 将指针从 Mac 屏幕右边缘的中部向外推，看到手机上的圆形指针后试着点按。要从其他方向进入，请在 **我的 iPhone** 页面拖动手机示意图，让它与实际摆放位置一致。
+6. 可以跳过手势设置。仅想试用时，可取消勾选 **登录时打开 MacHop**。
 
-## Requirements
+<p align="center">
+  <img src="docs/images/zh-Hans/setup.png" width="720" alt="中文设置向导和可选的手势设置">
+</p>
 
-- A Mac with macOS 14 Sonoma or later. The app is universal (Apple silicon and Intel); it's developed and tested on Apple silicon.
-- An iPhone with AssistiveTouch turned on (MacHop's setup guide shows you how). Developed on an iPhone 15 Pro with iOS 26.
-- The Mac and the iPhone signed in to the same Apple Account.
+## 日常使用
 
-Tested so far on macOS 26 and iOS 26. It hasn't been tested on macOS 27 or iOS 27 yet.
+| 操作 | 方法 |
+| --- | --- |
+| 切换到手机或原路返回 | 将指针推过两台设备相邻的屏幕边缘，或按 ⌃⌥⌘I |
+| 随时返回 Mac | 按 Control + Option + Command + Esc |
+| 用中文打字 | 点按手机上的输入框，在 iPhone 上切到中文输入法。候选词由手机处理 |
+| 防止误入手机 | 在 **我的 iPhone** 中调高 **跨屏阻力** |
+| 指针方向不对 | 检查横竖屏和灵动岛的位置，必要时点 **翻转** |
+| 滚动页面 | 在 **滚动** 中选择拖动或滚轮模式，也可以按住鼠标拖动 |
+| 暂时停用 | 关闭菜单栏顶部的开关 |
 
-## Install
+MacHop 通过低功耗蓝牙把 Mac 模拟成外接键盘和鼠标。只给可信的构建授予辅助功能权限。菜单中的更新和反馈链接指向本仓库。拷贝诊断信息后，请先检查内容再决定是否提交。
 
-### Download
+手机上的圆形指针由 iOS 绘制。屏幕唤醒后仍需正常解锁。跨设备文件传输请使用隔空投送。隐藏 Mac 指针依赖非公开的 macOS 功能，系统升级可能影响兼容性。
 
-1. Download `MacHop-<version>.zip` from [Releases](../../releases), unzip it and move **MacHop** to your Applications folder.
-2. Open it. Because MacHop is a free app without a paid Apple developer certificate, macOS says it can't check it for malicious software. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to MacHop. You only need to do this once.
+## 从源码构建
 
-To update, choose **Check for Updates…** in MacHop's menu, which opens the latest release here.
-
-### Build it yourself
-
-You need Apple's free Command Line Tools (`xcode-select --install`); full Xcode isn't needed.
+安装支持 Swift 6.2 的 Xcode 或命令行工具。中文版维护在 `zh-Hans` 分支，`main` 保留上游代码。
 
 ```sh
-git clone https://github.com/1benwheeler/MacHop.git
+git clone --branch zh-Hans https://github.com/Dotds/MacHop.git
 cd MacHop
-scripts/setup-signing.sh   # once: a local signing identity, so macOS permissions survive rebuilds
-scripts/install.sh         # test, build, install to /Applications and open
+scripts/test.sh
+MACHOP_SIGN_IDENTITY=- scripts/build.sh
+open build
 ```
 
-## Setting up
+首次安装可以将 `build/MacHop.app` 拖到“应用程序”。如果需要替换原版，请执行 `MACHOP_SIGN_IDENTITY=- scripts/install.sh`。脚本把旧版和可用的偏好设置备份到 `~/Library/Application Support/MacHop/Backups/`。上述命令采用本地临时签名，不含 Apple 开发者公证。重新编译后可能需要重新授权。若 macOS 无法验证下载的应用，可检查源码并在本机编译。
 
-MacHop opens a setup guide the first time you run it, and ticks off each step as you finish it:
+自动化测试使用模拟 iPhone，无法代替真机配对和输入测试。要在不启用蓝牙和输入捕获的情况下检查中文页面，可执行以下命令。
 
-<p align="center">
-  <img src="docs/images/setup-guide.png" width="680" alt="The setup guide">
-</p>
+```sh
+scripts/snapshot.sh build/screenshots --app "build/MacHop.app"
+```
 
-1. Allow **Bluetooth**.
-2. Allow **Accessibility**, so MacHop can send your keyboard and trackpad to the iPhone. It never records what you type.
-3. Choose your iPhone.
-4. Turn on **AssistiveTouch** on the iPhone.
-5. Move onto your iPhone once.
-6. *Optional:* teach your iPhone the App Switcher and Notification Centre swipes. Home works straight away; the other two take about a minute, and the guide walks you through them.
+## 版本与许可
 
-You can reopen the guide at any time from the menu bar.
+本项目由 Dotds 基于 [Ben Wheeler 的 MacHop v1.3.0](https://github.com/1benwheeler/MacHop/tree/v1.3.0) 修改。2026 年 12 月 28 日的改动包括简体中文界面、权限说明、原版备份和替换流程和中文界面测试。另采用上游的[测试脚本修复](https://github.com/1benwheeler/MacHop/commit/45e23b1f8f0df35647977be39648f0ffb0e79a88)、[机型读取修复](https://github.com/1benwheeler/MacHop/commit/f2dc6c101e9237179727fcb0e7ea4607139b781f)与[截图脚本](https://github.com/1benwheeler/MacHop/commit/35a6601)。
 
-## Using it
+保留原作者署名和 [AGPL-3.0-only 许可证](LICENSE)。向他人分发修改版时，需按许可证提供对应源码。蓝牙键盘和指针布局借鉴了 jqssun 的 [BT Remote](https://github.com/jqssun/darwin-bt-remote)，详见[第三方声明](THIRD-PARTY-NOTICES.md)。
 
-MacHop lives in your menu bar. Its menu has a switch to turn it off and on, your iPhone's status, and its settings.
-
-<p align="center">
-  <img src="docs/images/menu.png" width="320" alt="The menu-bar menu">
-</p>
-
-- **Match the drawing to your iPhone:** drag it to the side, top or bottom of your screen where it really sits, and choose Portrait or Landscape. If the Dynamic Island is on the other side from the drawing's, click **Flip**, or the pointer will move the wrong way on the iPhone.
-- **Two-finger scrolling:** choose how it works on the Scrolling page. **Drag** (the default) scrolls smoothly, like a finger, with the iPhone's own momentum; the pointer moves with the page, as it does when you click and drag. **Scroll wheel** keeps the pointer still, but iPhone moves the page in small steps. Or turn it off and drag by hand.
-- **Volume and media keys** stay with your Mac unless you choose to send them to the iPhone (Settings).
-- **A sleeping iPhone stays asleep:** MacHop waits until you wake it. To wake it as you move across instead, turn on **Wake your iPhone when you move onto it** in Settings. (While your iPhone is plugged into your Mac with a cable, iPhone keeps accepting the keyboard and pointer even when locked, so moving onto it lights it up.)
-- **Symbols come out wrong?** Set the iPhone's layout to match your Mac's keyboard, for example British for a UK keyboard: on the iPhone, **Settings → General → Keyboard → Hardware Keyboard**.
-- **Copy and paste** between them with Apple's Universal Clipboard: copy on one and paste on the other. It works separately from MacHop and needs Handoff on in both.
-- **Pointer speed** and **edge resistance** are on the My iPhone page; the defaults suit most people.
-
-## Limitations
-
-- The pointer on the iPhone is AssistiveTouch's grey circle. iOS draws it and fades it about 15 seconds after you stop moving it; it can't be hidden sooner.
-- The App Switcher and Notification Centre gestures need a one-time AssistiveTouch setup, and pinch to zoom isn't possible: iPhone ignores touch input from Bluetooth devices.
-- iPhone can't scroll smoothly with the pointer standing still: a scroll wheel moves the page in steps, which is why Drag is the default.
-- While a password field on your Mac uses Secure Input, or Mission Control is open, MacHop won't hand input to the iPhone.
-- Hiding the Mac's pointer uses a private macOS feature that keyboard-and-mouse sharing tools rely on. A future macOS could change it, and it rules out the Mac App Store.
-
-## FAQ
-
-### Why not just use Universal Control?
-
-Apple's Universal Control only works between Macs and iPads; Apple's own support page points iPhone users to iPhone Mirroring instead. It relies on private Apple components on both devices, so it can't be extended to iPhone from outside. iPhone Mirroring controls your iPhone in a window on the Mac while the phone itself stays locked. MacHop lets you use the real iPhone in front of you.
-
-### Is it safe?
-
-MacHop needs Accessibility access so it can catch your keyboard and trackpad and pass them to the iPhone. Nothing leaves your Mac except Bluetooth input to your own iPhone: no network, no analytics. The full source is here to read.
-
-### Does it work with an iPad?
-
-Use Apple's Universal Control for iPad; it's built in.
-
-### Why does my iPhone need AssistiveTouch?
-
-That's how iPhone supports a pointer from a Bluetooth mouse; MacHop appears to the iPhone as exactly that.
-
-### Can I drag files across?
-
-No. To your iPhone, MacHop is a keyboard and a pointer, and those can't carry files. Use AirDrop, or copy and paste small things with Universal Clipboard.
-
-### Copy and paste doesn't work
-
-Universal Clipboard is Apple's, not MacHop's. Check that Handoff is on (Mac: **System Settings → General → AirDrop & Handoff**; iPhone: **Settings → General → AirPlay & Continuity**), that both are on the same Apple Account with Wi-Fi and Bluetooth on, and paste within a couple of minutes of copying.
-
-## More
-
-- [How MacHop works](docs/ARCHITECTURE.md)
-- [Contributing](CONTRIBUTING.md): building, the automated tests, and testing on a real iPhone
-- [Roadmap](docs/ROADMAP.md)
-
-## Credits
-
-Made by **Ben Wheeler**: [1benwheeler.com](https://1benwheeler.com/).
-
-MacHop's Bluetooth keyboard and pointer layout is adapted from [BT Remote](https://github.com/jqssun/darwin-bt-remote) by jqssun. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-## Licence
-
-[GNU Affero General Public License v3.0 only](LICENSE). You're free to use, study, change and share MacHop; if you share a changed version, you must share its source too.
+[技术架构](docs/ARCHITECTURE.md) · [安全说明](SECURITY.md) · [开发说明](CONTRIBUTING.md)

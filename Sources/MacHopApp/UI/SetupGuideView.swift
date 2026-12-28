@@ -24,9 +24,9 @@ struct SetupGuideView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top) {
-                PageHeader(overline: "Set up MacHop",
-                           title: requiredDone ? "You're all set" : "Connect your iPhone",
-                           subtitle: "Use your Mac's keyboard and trackpad on your iPhone, as if it were another screen.")
+                PageHeader(overline: "MacHop 设置向导",
+                           title: requiredDone ? "设置完成" : "连接你的 iPhone",
+                           subtitle: "让 Mac 的键盘、鼠标和触控板直接控制身旁的 iPhone。")
                 closeButton
             }
             .padding(.horizontal, 40)
@@ -71,14 +71,14 @@ struct SetupGuideView: View {
         }
         .buttonStyle(.plain)
         .keyboardShortcut(.cancelAction)
-        .accessibilityLabel("Close setup")
+        .accessibilityLabel("关闭设置向导")
     }
 
     private var footer: some View {
         HStack {
-            Toggle("Open MacHop at login", isOn: $openAtLogin)
+            Toggle("登录时打开 MacHop", isOn: $openAtLogin)
             Spacer()
-            Button(requiredDone ? "Done" : "Finish Later") {
+            Button(requiredDone ? "完成" : "稍后设置") {
                 if requiredDone {
                     model.update { $0.setupFinished = true }
                     if openAtLogin && !model.launchAtLogin { model.setLaunchAtLogin(true) }
@@ -122,7 +122,7 @@ struct SetupGuideView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(title(step))
-                .accessibilityValue(done ? "Done" : optional(step) ? "Optional" : "Not done")
+                .accessibilityValue(done ? "完成" : optional(step) ? "可选" : "未完成")
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
@@ -151,9 +151,9 @@ struct SetupGuideView: View {
                 Spacer()
                 if done {
                     Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(.green)
-                        .accessibilityLabel("Done")
+                        .accessibilityLabel("完成")
                 } else if optional(step) {
-                    Text("Optional").font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text("可选").font(.system(size: 12)).foregroundStyle(.secondary)
                 }
             }
             VStack(alignment: .leading, spacing: 10) { detail(step) }
@@ -166,13 +166,13 @@ struct SetupGuideView: View {
 
     /// Everything done, gestures included.
     private var finished: some View {
-        let side = model.settings.session.layout.side.rawValue
+        let side = model.settings.session.layout.side.edgeName
         return Panel(padding: 24) {
             HStack(spacing: 14) {
                 IconTile(symbol: "checkmark", size: 44, tint: .green)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("MacHop is ready").font(.system(size: 17, weight: .semibold))
-                    Text("Move the pointer past the \(side) edge of your screen to use your iPhone, or press ⌃⌥⌘I. Press ⌃⌥⌘⎋ to come back at any time.")
+                    Text("MacHop 已就绪").font(.system(size: 17, weight: .semibold))
+                    Text("将指针移出屏幕\(side)边缘，或按 ⌃⌥⌘I，即可控制 iPhone。按 ⌃⌥⌘⎋ 可随时返回 Mac。")
                         .font(.system(size: 13.5)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -221,32 +221,32 @@ struct SetupGuideView: View {
 
     private func title(_ step: Step) -> String {
         switch step {
-        case .bluetooth: "Bluetooth"
-        case .accessibility: "Keyboard and trackpad access"
-        case .phone: "Your iPhone"
-        case .assistiveTouch: "AssistiveTouch"
-        case .tryIt: "Try it"
-        case .gestures: "iPhone gestures"
+        case .bluetooth: "蓝牙"
+        case .accessibility: "允许 MacHop 使用键盘、鼠标和触控板"
+        case .phone: "你的 iPhone"
+        case .assistiveTouch: "辅助触控"
+        case .tryIt: "试试跨屏"
+        case .gestures: "iPhone 手势"
         }
     }
 
     private func shortTitle(_ step: Step) -> String {
         switch step {
-        case .bluetooth: "Bluetooth"
-        case .accessibility: "Access"
+        case .bluetooth: "蓝牙"
+        case .accessibility: "授权"
         case .phone: "iPhone"
-        case .assistiveTouch: "AssistiveTouch"
-        case .tryIt: "Try It"
-        case .gestures: "Gestures"
+        case .assistiveTouch: "辅助触控"
+        case .tryIt: "试试跨屏"
+        case .gestures: "手势"
         }
     }
 
     private func summary(_ step: Step, done: Bool) -> String? {
         switch step {
-        case .phone where done: "Connected to \(model.phoneName)"
-        case .gestures where model.settings.gestureSetup == .skipped: "Skipped"
-        case .gestures where done: "Home, App Switcher and Notification Centre"
-        case .gestures: "App Switcher and Notification Centre, like on an iPad"
+        case .phone where done: "已连接到 \(model.phoneName)"
+        case .gestures where model.settings.gestureSetup == .skipped: "已跳过"
+        case .gestures where done: "主屏幕、App 切换器和通知中心"
+        case .gestures: "用三指手势打开 App 切换器和通知中心"
         default: nil
         }
     }
@@ -254,31 +254,31 @@ struct SetupGuideView: View {
     @ViewBuilder private func detail(_ step: Step) -> some View {
         switch step {
         case .bluetooth:
-            explain("MacHop connects to your iPhone over Bluetooth, as a keyboard and pointer.")
+            explain("MacHop 通过蓝牙连接到 iPhone，充当外接键盘和鼠标。")
             if model.bluetooth == .off {
-                explain("Turn on Bluetooth from Control Centre.")
+                explain("请在 Mac 的控制中心打开蓝牙。")
             } else if model.bluetooth == .unauthorized {
-                Button("Open Bluetooth Settings…") { model.openBluetoothSettings() }
+                Button("打开蓝牙设置…") { model.openBluetoothSettings() }
             } else if !isDone(.bluetooth) {
-                waiting("Starting Bluetooth…")
+                waiting("正在启动蓝牙…")
             }
         case .accessibility:
-            explain("To send your keyboard and trackpad to the iPhone, MacHop needs Accessibility access. It never records what you type.")
+            explain("MacHop 需要辅助功能权限，才能把键盘、鼠标和触控板的操作传给 iPhone。它不会记录你输入的内容。")
             if !isDone(.accessibility) {
-                Button("Allow in System Settings…") { model.requestAccessibility() }.buttonStyle(.borderedProminent)
+                Button("前往系统设置授权…") { model.requestAccessibility() }.buttonStyle(.borderedProminent)
             }
         case .phone:
             phoneDetail
         case .assistiveTouch:
-            explain("AssistiveTouch shows the pointer on your iPhone. On your iPhone, open:")
-            SettingsPath(parts: ["Settings", "Accessibility", "Touch", "AssistiveTouch"], then: "and turn it on.")
+            explain("打开辅助触控后，iPhone 会显示指针。请在手机上依次打开以下选项。")
+            SettingsPath(parts: ["设置", "辅助功能", "触控", "辅助触控"], then: "打开此开关。")
             if !isDone(.assistiveTouch) {
-                Button("It's On") { withAnimation { assistiveTouchOn = true } }.buttonStyle(.borderedProminent)
+                Button("已开启") { withAnimation { assistiveTouchOn = true } }.buttonStyle(.borderedProminent)
             }
         case .tryIt:
-            let side = model.settings.session.layout.side.rawValue
-            explain("Move the pointer past the \(side) edge of your screen. Come back the same way, or press ⌃⌥⌘⎋ at any time.")
-            if !isDone(.tryIt) { waiting("Waiting for you to move onto your iPhone…") }
+            let side = model.settings.session.layout.side.edgeName
+            explain("将指针移出屏幕\(side)边缘，再原路移回。也可以随时按 ⌃⌥⌘⎋ 返回 Mac。")
+            if !isDone(.tryIt) { waiting("等待指针进入 iPhone 屏幕…") }
         case .gestures:
             gesturesDetail
         }
@@ -287,38 +287,38 @@ struct SetupGuideView: View {
     @ViewBuilder private var phoneDetail: some View {
         if model.settings.phoneID != nil {
             if model.phoneReady {
-                Label("Connected to \(model.phoneName)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                Label("已连接到 \(model.phoneName)", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             } else {
-                waiting("Connecting to \(model.phoneName)… Keep it nearby and unlocked.")
+                waiting("正在连接 \(model.phoneName)… 请将手机放在附近并保持解锁。")
                 HStack {
-                    Button("Reconnect") { model.reconnect() }
-                    Button("Choose Another iPhone…") { showingPhones = true }
+                    Button("重新连接") { model.reconnect() }
+                    Button("选择其他 iPhone…") { showingPhones = true }
                 }
             }
         } else {
-            explain("Your iPhone must be signed in to the same Apple Account as this Mac, with Bluetooth on.")
-            Button("Choose Your iPhone…") { showingPhones = true }.buttonStyle(.borderedProminent)
+            explain("请打开 iPhone 的蓝牙，并确认手机与这台 Mac 登录了同一个 Apple 账户。")
+            Button("选择你的 iPhone…") { showingPhones = true }.buttonStyle(.borderedProminent)
         }
     }
 
     @ViewBuilder private var gesturesDetail: some View {
-        explain("Swipe with three fingers on your iPhone, as on an iPad. Swiping up for Home already works. For the App Switcher (up and hold) and Notification Centre (down), your iPhone needs to learn the swipes once, which takes about a minute.")
-        explain(model.owner == .phone ? "On your iPhone, open:" : "Move onto your iPhone, then on your iPhone open:")
+        explain("指针在 iPhone 上时，在 Mac 触控板上用三指向上轻扫即可返回主屏幕。再花约一分钟设置另外两个手势，就能打开 App 切换器和通知中心。")
+        explain(model.owner == .phone ? "请在 iPhone 上依次打开以下选项。" : "先将指针移到 iPhone 上，再在手机上依次打开以下选项。")
         // Screenshots show a generic name, not this Mac's.
         let macName = model.demo ? "MacBook Pro" : Self.macName
-        SettingsPath(parts: ["Settings", "Accessibility", "Touch", "AssistiveTouch", "Devices", macName,
-                             "Customise Additional Buttons"])
+        SettingsPath(parts: ["设置", "辅助功能", "触控", "辅助触控", "设备", macName,
+                             "自定其他按钮"])
         VStack(alignment: .leading, spacing: 8) {
-            gestureStep(.appSwitcher, "Swipe up with three fingers and pause before lifting, then choose **App Switcher**.")
-            gestureStep(.notificationCentre, "Tap Customise Additional Buttons again. Swipe down, then choose **Notification Centre**.")
+            gestureStep(.appSwitcher, "用三指向上轻扫，停顿后再抬起手指，然后选择**App 切换器**。")
+            gestureStep(.notificationCentre, "再次轻点“自定其他按钮”，用三指向下轻扫，然后选择**通知中心**。")
         }
         HStack {
             if model.settings.gestureSetup == nil {
-                Button("Already Set Up") { withAnimation { model.update { $0.gestureSetup = .done } } }
-                Button("Skip") { withAnimation { model.update { $0.gestureSetup = .skipped } } }
+                Button("已设置") { withAnimation { model.update { $0.gestureSetup = .done } } }
+                Button("跳过") { withAnimation { model.update { $0.gestureSetup = .skipped } } }
             }
             if !gesturesSent.isEmpty || model.settings.gestureSetup != nil {
-                Button("Start Over") {
+                Button("重新设置") {
                     model.update { $0.gestureSetup = nil }
                     gesturesSent = []
                     gestureStart = ProcessInfo.processInfo.systemUptime
@@ -335,7 +335,7 @@ struct SetupGuideView: View {
             Text(text).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(sent ? "Sent" : "Waiting")
+        .accessibilityValue(sent ? "已发送" : "等待操作")
     }
 
     // MARK: Pieces
@@ -352,5 +352,5 @@ struct SetupGuideView: View {
     }
 
     /// The Mac's name as the iPhone lists it under AssistiveTouch → Devices.
-    static let macName: String = (SCDynamicStoreCopyComputerName(nil, nil) as String?) ?? "your Mac"
+    static let macName: String = (SCDynamicStoreCopyComputerName(nil, nil) as String?) ?? "你的 Mac"
 }

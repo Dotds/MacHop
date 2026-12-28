@@ -19,10 +19,10 @@ final class SystemMonitor {
 
     /// Why input must stay on the Mac right now, if anything.
     var blockingReason: String? {
-        if asleep { return "Your Mac is asleep" }
-        if displaysAsleep { return "Your displays are asleep" }
-        if locked { return "Your Mac is locked" }
-        if sessionInactive { return "Another user is active" }
+        if asleep { return "Mac 正在睡眠" }
+        if displaysAsleep { return "显示器正在睡眠" }
+        if locked { return "Mac 已锁定" }
+        if sessionInactive { return "其他用户正在使用这台 Mac" }
         return nil
     }
 
@@ -107,6 +107,6 @@ final class SystemMonitor {
         let screen = NSScreen.screens.first {
             ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id
         }
-        return screen?.localizedName ?? "Display \(id)"
+        return screen?.localizedName ?? "显示器 \(id)"
     }
 }

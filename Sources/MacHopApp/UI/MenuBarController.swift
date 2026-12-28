@@ -75,30 +75,30 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         // they're useful (the guide is always in the window's sidebar).
         var actions = 0
         if model.owner == .phone {
-            let back = add("Return to Mac", #selector(returnToMac), to: menu)
+            let back = add("返回 Mac", #selector(returnToMac), to: menu)
             back.keyEquivalent = "\u{1b}"
             back.keyEquivalentModifierMask = [.control, .option, .command]
             actions += 1
         } else if model.status == .ready || model.status == .phoneAsleep && model.settings.wakesPhone == true {
-            let jump = add("Move to \(model.phoneName)", #selector(jumpToPhone), to: menu)
+            let jump = add("切换到 \(model.phoneName)", #selector(jumpToPhone), to: menu)
             jump.keyEquivalent = "i"
             jump.keyEquivalentModifierMask = [.control, .option, .command]
             actions += 1
         }
         if model.settings.phoneID != nil, model.status == .connecting || model.status == .waitingForPhone {
-            add("Reconnect", #selector(reconnect), to: menu)
+            add("重新连接", #selector(reconnect), to: menu)
             actions += 1
         }
         if model.settings.needsSetup {
-            add("Setup Guide…", #selector(showGuide), to: menu)
+            add("设置向导…", #selector(showGuide), to: menu)
             actions += 1
         }
         if actions > 0 { menu.addItem(.separator()) }
-        add("MacHop Settings…", #selector(showSettings), key: ",", to: menu)
-        add("Check for Updates…", #selector(checkForUpdates), to: menu)
+        add("MacHop 设置…", #selector(showSettings), key: ",", to: menu)
+        add("查看中文版更新…", #selector(checkForUpdates), to: menu)
         menu.addItem(.separator())
-        add("About MacHop", #selector(showAbout), to: menu)
-        add("Quit MacHop", #selector(quit), key: "q", to: menu)
+        add("关于 MacHop", #selector(showAbout), to: menu)
+        add("退出 MacHop", #selector(quit), key: "q", to: menu)
     }
 
     /// A menu item showing a SwiftUI view at the menu's width.
@@ -134,7 +134,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func showAbout() { actions.about() }
     /// Opens the latest release on GitHub in the browser; MacHop itself never goes online.
     @objc private func checkForUpdates() {
-        NSWorkspace.shared.open(URL(string: "https://github.com/1benwheeler/MacHop/releases/latest")!)
+        NSWorkspace.shared.open(URL(string: "https://github.com/Dotds/MacHop/releases")!)
     }
 
 
@@ -145,36 +145,36 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 enum StatusText {
     static func title(_ model: AppModel) -> String {
         switch model.status {
-        case .controlling: "Controlling \(model.phoneName)"
-        case .ready: "Connected to \(model.phoneName)"
-        case .paused: "MacHop Is Off"
-        case .needsAccessibility: "Accessibility Permission Needed"
-        case .bluetoothOff: "Bluetooth Is Off"
-        case .bluetoothDenied: "Bluetooth Permission Needed"
-        case .bluetoothUnavailable: "Bluetooth Unavailable"
-        case .choosePhone: "Choose Your iPhone"
-        case .connecting: "Connecting to \(model.phoneName)…"
-        case .waitingForPhone: "Waiting for \(model.phoneName)…"
-        case .phoneAsleep: "\(model.phoneName) Is Asleep"
-        case .blocked: "Input Stays on Your Mac"
+        case .controlling: "正在控制 \(model.phoneName)"
+        case .ready: "已连接到 \(model.phoneName)"
+        case .paused: "MacHop 已关闭"
+        case .needsAccessibility: "需要辅助功能权限"
+        case .bluetoothOff: "蓝牙已关闭"
+        case .bluetoothDenied: "需要蓝牙权限"
+        case .bluetoothUnavailable: "蓝牙不可用"
+        case .choosePhone: "选择你的 iPhone"
+        case .connecting: "正在连接 \(model.phoneName)…"
+        case .waitingForPhone: "正在等待 \(model.phoneName)…"
+        case .phoneAsleep: "\(model.phoneName) 已休眠"
+        case .blocked: "当前仅控制 Mac"
         }
     }
 
     static func detail(_ model: AppModel) -> String {
-        let side = model.settings.session.layout.side.rawValue
+        let side = model.settings.session.layout.side.edgeName
         switch model.status {
-        case .controlling: return "Move back across the edge, or press ⌃⌥⌘⎋, to return."
-        case .ready: return "Move the pointer past the \(side) edge of your screen."
-        case .paused: return "Your keyboard and pointer only control this Mac."
-        case .needsAccessibility: return "Allow MacHop in System Settings → Privacy & Security → Accessibility."
-        case .bluetoothOff: return "Turn on Bluetooth to connect to your iPhone."
-        case .bluetoothDenied: return "Allow MacHop in System Settings → Privacy & Security → Bluetooth."
+        case .controlling: return "将指针原路移回，或按 ⌃⌥⌘⎋ 返回 Mac。"
+        case .ready: return "将指针移出屏幕\(side)边缘，即可控制 iPhone。"
+        case .paused: return "键盘和指针当前只控制这台 Mac。"
+        case .needsAccessibility: return "请在“系统设置 → 隐私与安全性 → 辅助功能”中允许 MacHop。"
+        case .bluetoothOff: return "请打开蓝牙以连接 iPhone。"
+        case .bluetoothDenied: return "请在“系统设置 → 隐私与安全性 → 蓝牙”中允许 MacHop。"
         case .bluetoothUnavailable(let message): return message
-        case .choosePhone: return "Choose your iPhone to get started."
-        case .connecting: return "Keep your iPhone nearby and unlocked."
-        case .waitingForPhone: return "Your iPhone is linked; waiting for it to accept the keyboard and pointer."
+        case .choosePhone: return "请先选择要连接的 iPhone。"
+        case .connecting: return "请将 iPhone 放在附近并保持解锁。"
+        case .waitingForPhone: return "已连接 iPhone，正在等待手机启用键盘和指针。"
         case .phoneAsleep:
-            return model.settings.wakesPhone == true ? "Move onto your iPhone to wake it." : "Wake your iPhone to use it."
+            return model.settings.wakesPhone == true ? "把指针移到 iPhone 上即可唤醒手机。" : "请先唤醒 iPhone。"
         case .blocked(let reason): return reason
         }
     }
@@ -186,7 +186,7 @@ private struct MenuHeader: View {
 
     var body: some View {
         HStack {
-            Text("MacHop").font(.system(size: 13, weight: .semibold))
+            Text("MacHop 中文版").font(.system(size: 13, weight: .semibold))
             Spacer()
             Toggle("MacHop", isOn: Binding(get: { !model.settings.paused },
                                            set: { on in model.update { $0.paused = !on } }))
@@ -220,7 +220,7 @@ private struct MenuSwitchStyle: ToggleStyle {
             .accessibilityElement()
             .accessibilityLabel("MacHop")
             .accessibilityAddTraits(.isToggle)
-            .accessibilityValue(on ? "On" : "Off")
+            .accessibilityValue(on ? "开启" : "关闭")
             .accessibilityAction { configuration.isOn.toggle() }
     }
 }
@@ -242,7 +242,7 @@ private struct MenuDeviceRow: View {
                 }
                 .frame(width: 26, height: 26)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(model.settings.phoneID == nil ? "Set Up Your iPhone" : model.phoneName)
+                    Text(model.settings.phoneID == nil ? "设置你的 iPhone" : model.phoneName)
                         .font(.system(size: 13, weight: .medium))
                     Text(state).font(.system(size: 11)).foregroundStyle(.secondary)
                 }
@@ -264,12 +264,12 @@ private struct MenuDeviceRow: View {
 
     private var state: String {
         switch model.status {
-        case .controlling: "In use · ⌃⌥⌘⎋ returns to your Mac"
-        case .ready: "Connected"
-        case .paused: "MacHop is off"
-        case .connecting, .waitingForPhone: "Connecting…"
-        case .phoneAsleep: "Asleep"
-        case .choosePhone: "Choose your iPhone to begin"
+        case .controlling: "控制中 · 按 ⌃⌥⌘⎋ 返回 Mac"
+        case .ready: "已连接"
+        case .paused: "MacHop 已关闭"
+        case .connecting, .waitingForPhone: "正在连接…"
+        case .phoneAsleep: "已休眠"
+        case .choosePhone: "请选择你的 iPhone"
         case .blocked(let reason): reason
         default: StatusText.title(model)
         }
@@ -284,7 +284,7 @@ extension MenuBarController {
             Divider().padding(.vertical, 5).padding(.horizontal, 14)
             MenuDeviceRow(model: model) {}
             Divider().padding(.vertical, 5).padding(.horizontal, 14)
-            ForEach(["Move to \(model.phoneName)", "MacHop Settings…", "Check for Updates…", "About MacHop", "Quit MacHop"],
+            ForEach(["切换到 \(model.phoneName)", "MacHop 设置…", "查看中文版更新…", "关于 MacHop", "退出 MacHop"],
                     id: \.self) { title in
                 Text(title).font(.system(size: 13)).padding(.horizontal, 14).padding(.vertical, 3.5)
             }

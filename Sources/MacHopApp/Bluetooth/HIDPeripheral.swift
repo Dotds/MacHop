@@ -253,7 +253,7 @@ final class HIDPeripheral: NSObject, CBPeripheralManagerDelegate, NotificationSi
         guard peripheral === manager else { return }
         if let error {
             Log.bluetooth.error("Publishing a service failed: \(error.localizedDescription, privacy: .public)")
-            state = .failed("Bluetooth could not publish the keyboard and pointer: \(error.localizedDescription)")
+            state = .failed("无法通过蓝牙提供键盘和指针服务。\(error.localizedDescription)")
             pendingServices.removeAll()
             let delay = retryDelay
             retryDelay = min(retryDelay * 2, 30)

@@ -87,7 +87,7 @@ struct DeviceStage: View {
     private func draw(in context: inout GraphicsContext, map: StageMap, target: PhoneLayout?) {
         let shown = target ?? layout
         guard let link = ScreenLink(layout: shown, displays: displays) else {
-            context.draw(Text("Drag your iPhone beside a screen edge").foregroundStyle(.secondary),
+            context.draw(Text("把图中的 iPhone 拖到屏幕边缘").foregroundStyle(.secondary),
                          at: CGPoint(x: map.size.width / 2, y: map.size.height / 2))
             return
         }

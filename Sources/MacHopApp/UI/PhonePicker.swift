@@ -23,8 +23,8 @@ struct PhonePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Choose your iPhone").font(.system(size: 20, weight: .semibold))
-                Text("Keep it unlocked and nearby, with Bluetooth on and signed in to the same Apple Account as this Mac.")
+                Text("选择你的 iPhone").font(.system(size: 20, weight: .semibold))
+                Text("请将 iPhone 放在附近并保持解锁，打开蓝牙，确认两台设备登录了同一 Apple 账户。")
                     .font(.system(size: 13)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding([.horizontal, .top], 24)
@@ -48,7 +48,7 @@ struct PhonePicker: View {
                 if apple.isEmpty {
                     HStack(spacing: 8) {
                         if model.isSearching { ProgressView().controlSize(.small) }
-                        Text(model.isSearching ? "Looking for your iPhone…" : "No iPhone found.")
+                        Text(model.isSearching ? "正在查找附近的 iPhone…" : "未找到 iPhone")
                             .foregroundStyle(.secondary)
                     }
                     .padding(16)
@@ -68,7 +68,7 @@ struct PhonePicker: View {
                     }
                     .padding(.top, 6)
                 } label: {
-                    Text("Other devices (\(others.count))").font(.system(size: 13)).foregroundStyle(.secondary)
+                    Text("其他设备（\(others.count)）").font(.system(size: 13)).foregroundStyle(.secondary)
                 }
             }
     }
@@ -77,12 +77,12 @@ struct PhonePicker: View {
         HStack {
             if model.isSearching {
                 ProgressView().controlSize(.small)
-                Text("Searching…").font(.system(size: 12.5)).foregroundStyle(.secondary)
+                Text("正在搜索…").font(.system(size: 12.5)).foregroundStyle(.secondary)
             } else {
-                Button("Search Again") { model.searchForPhones() }
+                Button("重新搜索") { model.searchForPhones() }
             }
             Spacer()
-            Button("Done", action: finish).keyboardShortcut(.defaultAction)
+            Button("完成", action: finish).keyboardShortcut(.defaultAction)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
@@ -99,10 +99,10 @@ struct PhonePicker: View {
             Text(device.name).font(.system(size: 14))
             Spacer()
             if device.id == model.settings.phoneID {
-                Label(model.phoneReady ? "Connected" : "Chosen", systemImage: "checkmark")
+                Label(model.phoneReady ? "已连接" : "已选择", systemImage: "checkmark")
                     .font(.system(size: 12.5)).foregroundStyle(.secondary)
             } else {
-                Button("Choose") {
+                Button("选择") {
                     model.choose(device)
                     finish()
                 }

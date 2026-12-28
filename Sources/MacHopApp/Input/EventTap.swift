@@ -71,7 +71,7 @@ final class EventTap {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             // A slow callback (timeout) is usually recoverable: re-enable at once.
             if let port { CGEvent.tapEnable(tap: port, enable: true) }
-            let reason = type == .tapDisabledByTimeout ? "Input capture timed out" : "Input capture was disabled"
+            let reason = type == .tapDisabledByTimeout ? "获取输入超时" : "获取输入功能已停用"
             Log.input.notice("Event tap was disabled by macOS (\(type.rawValue)); re-enabled: \(self.isHealthy)")
             onInterrupted?(reason, isHealthy)
             return false

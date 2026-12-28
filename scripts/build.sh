@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-app=build/MacHop.app
+app="build/MacHop.app"
 
 # One build per architecture, combined into a universal binary.
 binary=build/MacHop-universal
@@ -31,7 +31,7 @@ cp Resources/Info.plist "$app/Contents/Info.plist"
 cp -R Resources/Licenses "$app/Contents/Resources/"
 cp THIRD-PARTY-NOTICES.md LICENSE Resources/AppIcon.icns "$app/Contents/Resources/"
 
-scripts/sign.sh "$app" local.machop
+scripts/sign.sh "$app" "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")"
 codesign --verify --strict --verbose=1 "$app"
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 echo "Built $app"
