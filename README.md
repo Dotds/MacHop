@@ -7,7 +7,7 @@
 <p align="center">把指针移出 Mac 屏幕边缘，就能直接在旁边的 iPhone 上点击、滚动和打字。<br>手机显示自己的画面，无需安装额外的 App。</p>
 
 <p align="center">
-  <a href="../../releases">中文版下载</a> · <a href="#首次连接">首次连接</a> · <a href="#从源码构建">从源码构建</a> · <a href="https://github.com/1benwheeler/MacHop/tree/v1.3.0">原版项目</a>
+  <a href="https://github.com/Dotds/MacHop/archive/refs/heads/zh-Hans.zip">下载中文版源码</a> · <a href="#首次连接">首次连接</a> · <a href="#从源码构建">从源码构建</a> · <a href="https://github.com/1benwheeler/MacHop/tree/v1.3.0">原版项目</a>
 </p>
 
 <p align="center">
@@ -57,7 +57,9 @@ MACHOP_SIGN_IDENTITY=- scripts/build.sh
 open build
 ```
 
-首次安装可以将 `build/MacHop.app` 拖到“应用程序”。如果需要替换原版，请执行 `MACHOP_SIGN_IDENTITY=- scripts/install.sh`。脚本把旧版和可用的偏好设置备份到 `~/Library/Application Support/MacHop/Backups/`。上述命令采用本地临时签名，不含 Apple 开发者公证。重新编译后可能需要重新授权。若 macOS 无法验证下载的应用，可检查源码并在本机编译。
+首次安装可以将 `build/MacHop.app` 拖到“应用程序”。上述命令采用本地临时签名，未经 Apple 公证。重新编译后可能需要重新授权。
+
+如果需要替换原版，请执行 `MACHOP_SIGN_IDENTITY=- scripts/install.sh`。脚本会把原版和可用的偏好设置备份到 `~/Library/Application Support/MacHop/Backups/`。要恢复英文版，请退出 MacHop，解压备份中的 `MacHop.app.zip`，将其中的应用移回“应用程序”。备份的偏好设置可能包含设备信息，请妥善保管。
 
 自动化测试使用模拟 iPhone，无法代替真机配对和输入测试。要在不启用蓝牙和输入捕获的情况下检查中文页面，可执行以下命令。
 

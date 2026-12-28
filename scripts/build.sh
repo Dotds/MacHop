@@ -24,6 +24,10 @@ while read -r path; do
     install_name_tool -delete_rpath "$path" "$binary" 2>/dev/null || true
 done < <(otool -l "$binary" | awk '/LC_RPATH/ {getline; getline; print $2}' | sort -u)
 
+# Omit the local source and object paths Swift leaves in the release debug map.
+# Both slices are signed together below, after this last change to the binary.
+xcrun strip -S "$binary"
+
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$binary" "$app/Contents/MacOS/MacHop"
