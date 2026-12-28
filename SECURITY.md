@@ -6,7 +6,7 @@ MacHop has Accessibility access on your Mac, which lets it read your keyboard an
 
 Please report it privately, not in a public issue: go to the repository's **Security** tab and choose **Report a vulnerability**. Include what you found and how to reproduce it. You'll get a reply as soon as possible, and credit in the fix if you'd like it.
 
-Please report issues against the [latest release](https://github.com/1benwheeler/MacHop/releases/latest).
+Please report issues against the [latest release](https://github.com/Dotds/MacHop/releases/latest).
 
 ## How MacHop protects you
 
